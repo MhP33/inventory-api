@@ -1,8 +1,5 @@
 package com.example.inventory.entity;
-
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-
 import java.math.BigDecimal;
 
 @Entity
@@ -14,7 +11,7 @@ public class Product {
     @Column(unique = true)
     private String name;
     private BigDecimal price;
-    private int quantity;
+    private Integer quantity;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id")

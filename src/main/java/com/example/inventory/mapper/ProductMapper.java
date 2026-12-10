@@ -3,9 +3,7 @@ package com.example.inventory.mapper;
 import com.example.inventory.dto.ProductCreateRequest;
 import com.example.inventory.dto.ProductResponse;
 import com.example.inventory.dto.ProductUpdateRequest;
-import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Product;
-import com.example.inventory.repository.CategoryRepository;
 import org.springframework.stereotype.Component;
 
 @Component

@@ -5,7 +5,6 @@ import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Product;
 import com.example.inventory.exception.CategoryNotFoundException;
 import com.example.inventory.exception.ProductNotFoundException;
-import com.example.inventory.exception.RepeatedCategoryNameException;
 import com.example.inventory.exception.RepeatedProductNameException;
 import com.example.inventory.mapper.ProductMapper;
 import com.example.inventory.repository.CategoryRepository;
@@ -34,7 +33,7 @@ public class ProductService {
             throw new RepeatedProductNameException(productCreateRequest.name());
         }
         Product product = productMapper.toEntity(productCreateRequest);
-        Category category = categoryRepository.findById(productCreateRequest.categoryId()).orElseThrow(() -> new ProductNotFoundException(productCreateRequest.categoryId()));
+        Category category = categoryRepository.findById(productCreateRequest.categoryId()).orElseThrow(() -> new CategoryNotFoundException(productCreateRequest.categoryId()));
         product.setCategory(category);
         Product newProduct = productRepository.save(product);
         return productMapper.toResponse(newProduct);
