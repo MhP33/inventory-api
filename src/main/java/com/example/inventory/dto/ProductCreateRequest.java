@@ -5,7 +5,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public record ProductCreateRequest(@NotBlank(message = "name is required")
-                                   @Size(min = 2, max = 100, message = " name character should be 2 and 50 ")
+                                   @Size(min = 2, max = 100, message = " name character should be 2 and 100")
                                    String name,
                                    @NotNull(message = "price is required")
                                    @Min(value = 0, message = "price cannot be negative")
