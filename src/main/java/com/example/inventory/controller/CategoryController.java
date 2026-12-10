@@ -3,6 +3,7 @@ package com.example.inventory.controller;
 import com.example.inventory.dto.CategoryRequest;
 import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.service.CategoryService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/categories")
@@ -23,14 +23,13 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<CategoryResponse> create(@RequestBody CategoryRequest categoryRequest) throws URISyntaxException {
-        CategoryResponse categoryAded = categoryService.createCategoty(categoryRequest);
-        URI location = new URI("/api/categories/" + categoryAded.id());
-        return ResponseEntity.created(location).body(categoryAded);
+    public ResponseEntity<CategoryResponse> postCategory(@Valid @RequestBody CategoryRequest categoryRequest) {
+        CategoryResponse categoryAded = categoryService.createCategory(categoryRequest);
+        return ResponseEntity.created(URI.create("/api/categories/" + categoryAded.id())).body(categoryAded);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CategoryResponse> search(@PathVariable Long id) {
+    public ResponseEntity<CategoryResponse> getById(@PathVariable Long id) {
         CategoryResponse findedCategory = categoryService.findById(id);
         return ResponseEntity.ok().body(findedCategory);
     }
@@ -38,15 +37,17 @@ public class CategoryController {
     public ResponseEntity<Page<CategoryResponse>> getAll(@RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "10") int size){
         if (page <0 || size<=0){
-            ResponseEntity.badRequest().build();
+          return ResponseEntity.badRequest().build();
         }
-        int safeSize = Math.min(1,50);
+        int safeSize = Math.min(size,50);
         Pageable pageable = PageRequest.of(page,safeSize);
-    return ResponseEntity.ok().body(categoryService.findAll(pageable));
+        Page<CategoryResponse> categoryList = categoryService.findAll(pageable);
+
+    return ResponseEntity.ok().body(categoryList);
     }
-    @PatchMapping("/updatename/{id}")
+    @PatchMapping("/{id}")
     public ResponseEntity<CategoryResponse> updateName(@PathVariable Long id,
-                                                       @RequestBody CategoryRequest categoryRequest ){
+                                                      @Valid @RequestBody CategoryRequest categoryRequest ){
        CategoryResponse response= categoryService.editName(id,categoryRequest);
         return ResponseEntity.ok().body(response);
     }
