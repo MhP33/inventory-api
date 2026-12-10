@@ -3,7 +3,9 @@ package com.example.inventory.service;
 import com.example.inventory.dto.CategoryRequest;
 import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.entity.Category;
+import com.example.inventory.entity.Product;
 import com.example.inventory.exception.CategoryNotFoundException;
+import com.example.inventory.exception.ProductNotFoundException;
 import com.example.inventory.exception.RepeatedCategoryNameException;
 import com.example.inventory.mapper.CategoryMapper;
 import com.example.inventory.repository.CategoryRepository;
@@ -51,5 +53,10 @@ public class CategoryService {
         category.setName(categoryRequest.name());
         Category newCategory = categoryRepository.save(category);
         return categoryMapper.toResponse(newCategory);
+    }
+
+    public void deleteCategory(Long id){
+        Category category = categoryRepository.findById(id).orElseThrow(() ->  new CategoryNotFoundException(id));
+        categoryRepository.delete(category);
     }
 }
