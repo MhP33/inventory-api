@@ -13,56 +13,61 @@ import com.example.inventory.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProductService {
     private final ProductRepository productRepository;
-    private final ProductMapper Mapper;
+    private final ProductMapper productMapper;
     private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository, ProductMapper mapper, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository, ProductMapper productMapper, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
-        Mapper = mapper;
+        this.productMapper = productMapper;
+
         this.categoryRepository = categoryRepository;
     }
 
+    @Transactional
     public ProductResponse createProduct(ProductCreateRequest productCreateRequest) {
-
         if (productRepository.existsByNameIgnoreCase(productCreateRequest.name())) {
             throw new RepeatedProductNameException(productCreateRequest.name());
         }
-        Product product = Mapper.toEntity(productCreateRequest);
-        Category category = categoryRepository.findById(productCreateRequest.categoryId()).orElseThrow(() -> new CategoryNotFoundException(productCreateRequest.categoryId()));
+        Product product = productMapper.toEntity(productCreateRequest);
+        Category category = categoryRepository.findById(productCreateRequest.categoryId()).orElseThrow(() -> new ProductNotFoundException(productCreateRequest.categoryId()));
         product.setCategory(category);
-        productRepository.save(product);
-        return Mapper.toResponse(product);
+        Product newProduct = productRepository.save(product);
+        return productMapper.toResponse(newProduct);
     }
 
+    @Transactional(readOnly = true)
     public ProductResponse findById(Long id) {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
-        return Mapper.toResponse(product);
+        return productMapper.toResponse(product);
 
     }
 
+    @Transactional(readOnly = true)
     public Page<ProductResponse> findAll(Pageable pageable) {
-        Page<Product> ProductPage = productRepository.findAll(pageable);
-        return ProductPage.map(product -> Mapper.toResponse(product));
+        Page<Product> productPage = productRepository.findAll(pageable);
+        return productPage.map(product -> productMapper.toResponse(product));
     }
 
+    @Transactional
     public ProductResponse updateProduct(Long id, ProductUpdateRequest productUpdateRequest) {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         boolean nameNotOk = productRepository.existsByNameIgnoreCaseAndIdNot(productUpdateRequest.name(), id);
         if (nameNotOk) {
-            throw new RepeatedCategoryNameException(productUpdateRequest.name());
+            throw new RepeatedProductNameException(productUpdateRequest.name());
         }
         Category category = categoryRepository.findById(productUpdateRequest.categoryId()).orElseThrow(() -> new CategoryNotFoundException(productUpdateRequest.categoryId()));
-        product.setName(productUpdateRequest.name());
-        product.setPrice(productUpdateRequest.price());
+        productMapper.entityUpdate(product,productUpdateRequest);
         product.setCategory(category);
         Product editedProduct = productRepository.save(product);
-        return Mapper.toResponse(editedProduct);
+        return productMapper.toResponse(editedProduct);
     }
 
+    @Transactional
     public void deleteProduct(Long id) {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         productRepository.delete(product);

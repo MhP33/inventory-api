@@ -12,6 +12,7 @@ import com.example.inventory.repository.CategoryRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CategoryService {
@@ -23,6 +24,7 @@ public class CategoryService {
         this.categoryMapper = categoryMapper;
     }
 
+    @Transactional
     public CategoryResponse createCategory(CategoryRequest categoryRequest) {
 
         if (categoryRepository.existsByNameIgnoreCase(categoryRequest.name())) {
@@ -32,18 +34,21 @@ public class CategoryService {
         return categoryMapper.toResponse(category);
     }
 
+    @Transactional(readOnly = true)
     public CategoryResponse findById(Long id) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
         return categoryMapper.toResponse(category);
 
     }
 
+    @Transactional(readOnly = true)
     public Page<CategoryResponse> findAll(Pageable pageable) {
         Page<Category> categoryPage = categoryRepository.findAll(pageable);
         return categoryPage.map(category -> categoryMapper.toResponse(category));
 
     }
 
+    @Transactional
     public CategoryResponse editName(Long id, CategoryRequest categoryRequest) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
         boolean nameNotOk = categoryRepository.existsByNameIgnoreCaseAndIdNot(categoryRequest.name(), id);
@@ -55,8 +60,9 @@ public class CategoryService {
         return categoryMapper.toResponse(newCategory);
     }
 
-    public void deleteCategory(Long id){
-        Category category = categoryRepository.findById(id).orElseThrow(() ->  new CategoryNotFoundException(id));
+    @Transactional
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findById(id).orElseThrow(() -> new CategoryNotFoundException(id));
         categoryRepository.delete(category);
     }
 }
