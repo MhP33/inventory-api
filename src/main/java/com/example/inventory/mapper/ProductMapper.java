@@ -17,20 +17,16 @@ public class ProductMapper {
         product.setName(productCreateRequest.name());
         product.setPrice(productCreateRequest.price());
         product.setQuantity(productCreateRequest.quantity());
-        product.setCategoryId(productCreateRequest.categoryId());
         return product;
 
     }
 
     public ProductResponse toResponse(Product product) {
-        return new ProductResponse(product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategoryId().getId(), product.getCategoryId().getName());
+        return new ProductResponse(product.getId(), product.getName(), product.getPrice(), product.getQuantity(), product.getCategory().getId(), product.getCategory().getName());
     }
 
-    public Product toEntityUpdate(ProductUpdateRequest productUpdateRequest) {
-        Product product = new Product();
+    public void entityUpdate(Product product,ProductUpdateRequest productUpdateRequest) {
         product.setName(productUpdateRequest.name());
         product.setPrice(productUpdateRequest.price());
-        product.setCategoryId(productUpdateRequest.categoryId());
-        return product;
     }
 }

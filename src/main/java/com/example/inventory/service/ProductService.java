@@ -8,6 +8,7 @@ import com.example.inventory.exception.ProductNotFoundException;
 import com.example.inventory.exception.RepeatedCategoryNameException;
 import com.example.inventory.exception.RepeatedProductNameException;
 import com.example.inventory.mapper.ProductMapper;
+import com.example.inventory.repository.CategoryRepository;
 import com.example.inventory.repository.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,10 +18,12 @@ import org.springframework.stereotype.Service;
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper Mapper;
+    private final CategoryRepository categoryRepository;
 
-    public ProductService(ProductRepository productRepository, ProductMapper mapper) {
+    public ProductService(ProductRepository productRepository, ProductMapper mapper, CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
         Mapper = mapper;
+        this.categoryRepository = categoryRepository;
     }
 
     public ProductResponse createProduct(ProductCreateRequest productCreateRequest) {
@@ -28,7 +31,10 @@ public class ProductService {
         if (productRepository.existsByNameIgnoreCase(productCreateRequest.name())) {
             throw new RepeatedProductNameException(productCreateRequest.name());
         }
-        Product product = productRepository.save(Mapper.toEntity(productCreateRequest));
+        Product product = Mapper.toEntity(productCreateRequest);
+        Category category = categoryRepository.findById(productCreateRequest.categoryId()).orElseThrow(() -> new CategoryNotFoundException(productCreateRequest.categoryId()));
+        product.setCategory(category);
+        productRepository.save(product);
         return Mapper.toResponse(product);
     }
 
@@ -49,15 +55,16 @@ public class ProductService {
         if (nameNotOk) {
             throw new RepeatedCategoryNameException(productUpdateRequest.name());
         }
+        Category category = categoryRepository.findById(productUpdateRequest.categoryId()).orElseThrow(() -> new CategoryNotFoundException(productUpdateRequest.categoryId()));
         product.setName(productUpdateRequest.name());
         product.setPrice(productUpdateRequest.price());
-        product.setCategoryId(productUpdateRequest.categoryId());
+        product.setCategory(category);
         Product editedProduct = productRepository.save(product);
         return Mapper.toResponse(editedProduct);
     }
 
-    public void deleteProduct(Long id){
-        Product product = productRepository.findById(id).orElseThrow(() ->  new ProductNotFoundException(id));
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         productRepository.delete(product);
     }
 }

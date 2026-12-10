@@ -18,7 +18,7 @@ public class Product {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id")
-    private Category categoryId;
+    private Category category;
 
     public String getName() {
         return name;
@@ -49,11 +49,11 @@ public class Product {
         this.quantity = quantity;
     }
 
-    public Category getCategoryId() {
-        return categoryId;
+    public Category getCategory() {
+        return category;
     }
 
-    public void setCategoryId(@NotNull(message = "categoryId is required") Long categoryId) {
-        this.categoryId = categoryId;
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }
