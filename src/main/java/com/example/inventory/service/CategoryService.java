@@ -23,7 +23,7 @@ public class CategoryService {
 
     public CategoryResponse createCategory(CategoryRequest categoryRequest) {
 
-        if (categoryRepository.existsByNameIgnoreCase(categoryRequest.name()) ){
+        if (categoryRepository.existsByNameIgnoreCase(categoryRequest.name())) {
             throw new RepeatedCategoryNameException(categoryRequest.name());
         }
         Category category = categoryRepository.save(categoryMapper.toEntity(categoryRequest));
