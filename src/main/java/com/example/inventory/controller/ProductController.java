@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,8 +34,8 @@ public class ProductController {
         return ResponseEntity.ok().body(findedProduct);
     }
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> getAll(@RequestParam(required = false) String direction,
-                                                        @RequestParam (required = false) String sortBy,
+    public ResponseEntity<Page<ProductResponse>> getAll(@RequestParam(defaultValue = "desc") String direction,
+                                                        @RequestParam (defaultValue = "id") String sortBy,
                                                         @RequestParam(required = false) Long categoryId,
                                                         @RequestParam (required = false) String name,
                                                         @RequestParam(defaultValue = "0") int page,
@@ -42,9 +43,7 @@ public class ProductController {
         if (page <0 || size<=0){
             return ResponseEntity.badRequest().build();
         }
-        int safeSize = Math.min(size,50);
-        Pageable pageable = PageRequest.of(page,safeSize);
-        Page<ProductResponse> productList = productService.findAll(pageable);
+        Page<ProductResponse> productList = productService.search(name,categoryId,direction,sortBy,size,page);
         return ResponseEntity.ok().body(productList);
     }
 
