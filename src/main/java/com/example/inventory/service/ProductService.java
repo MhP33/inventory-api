@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -67,18 +68,21 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductResponse> search(String name, Long categoryId, String direction, String sortBy, int size, int page) {
+    public Page<ProductResponse> search(String name, Long categoryId, String direction, String sortBy, int page, int size) {
         List<String> sort_By_fields = List.of("name", "price", "id", "quantity");
         List<String> direction_fields = List.of("desc", "asc");
         boolean sortByOk = sort_By_fields.contains(sortBy.toLowerCase());
         boolean directionOk = direction_fields.contains(direction.toLowerCase());
+        if (name.isBlank()){
+            name = null;
+        }
 
-        if (!sortByOk || !directionOk) {
+        if (!sortByOk || !directionOk||page <0 || size<=0) {
             throw new WrongParameterException();
         }
         int safeSize = Math.min(size, 50);
-        Sort sort = Sort.by(sortBy.toLowerCase()).descending().and(Sort.by("name").descending());
-        Sort sortAsc = Sort.by(sortBy.toLowerCase()).ascending().and(Sort.by("name").descending());
+        Sort sort = Sort.by(sortBy.toLowerCase()).descending().and(Sort.by("id").ascending());
+        Sort sortAsc = Sort.by(sortBy.toLowerCase()).ascending().and(Sort.by("id").ascending());
         Pageable pageable = PageRequest.of(page, safeSize, sort);
         if (direction.trim().equalsIgnoreCase("asc")) {
             pageable = PageRequest.of(page, safeSize, sortAsc);

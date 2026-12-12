@@ -10,7 +10,6 @@ public record ProductUpdateRequest(@NotBlank(message = "name is required")
                                    @Size(min = 2, max = 100, message = " name character should be 2 and 100")
                                    String name,
                                    @NotNull(message = "price is required")
-                                   @NotNull(message = "price is required")
                                    @Min(value = 0, message = "price cannot be negative")
                                    BigDecimal price,
                                    @NotNull(message = "categoryId is required")

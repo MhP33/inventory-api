@@ -37,10 +37,8 @@ public class ProductController {
                                                         @RequestParam (required = false) String name,
                                                         @RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "10") int size){
-        if (page <0 || size<=0){
-            return ResponseEntity.badRequest().build();
-        }
-        Page<ProductResponse> productList = productService.search(name,categoryId,direction,sortBy,size,page);
+
+        Page<ProductResponse> productList = productService.search(name,categoryId,direction,sortBy,page,size);
         return ResponseEntity.ok().body(productList);
     }
 
