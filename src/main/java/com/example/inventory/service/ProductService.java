@@ -1,12 +1,8 @@
 package com.example.inventory.service;
-
 import com.example.inventory.dto.*;
 import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Product;
-import com.example.inventory.exception.CategoryNotFoundException;
-import com.example.inventory.exception.ProductNotFoundException;
-import com.example.inventory.exception.RepeatedProductNameException;
-import com.example.inventory.exception.WrongPatameterExpception;
+import com.example.inventory.exception.*;
 import com.example.inventory.mapper.ProductMapper;
 import com.example.inventory.repository.CategoryRepository;
 import com.example.inventory.repository.ProductRepository;
@@ -14,12 +10,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class ProductService {
@@ -87,7 +80,7 @@ public class ProductService {
         boolean directionOk = direction_fields.contains(direction.toLowerCase());
 
         if (!sortByOk || !directionOk) {
-            throw new WrongPatameterExpception();
+            throw new WrongParameterException();
         }
         int safeSize = Math.min(size, 50);
 

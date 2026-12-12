@@ -1,6 +1,6 @@
 package com.example.inventory.exception;
 
-public class WrongPatameterExpception extends RuntimeException {
-    public WrongPatameterExpception(){
+public class WrongParameterException extends RuntimeException {
+    public WrongParameterException(){
         super("bad request (input parameter is wrong)"  );    }
 }

@@ -25,8 +25,8 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
-    @ExceptionHandler(WrongPatameterExpception.class)
-    public ResponseEntity<ErrorResponse> handlerBadParam(WrongPatameterExpception ex) {
+    @ExceptionHandler(WrongParameterException.class)
+    public ResponseEntity<ErrorResponse> handlerBadParam(WrongParameterException ex) {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
