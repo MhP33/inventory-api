@@ -1,4 +1,5 @@
 package com.example.inventory.service;
+
 import com.example.inventory.dto.*;
 import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Product;
@@ -13,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
@@ -73,31 +75,35 @@ public class ProductService {
         List<String> direction_fields = List.of("desc", "asc");
         boolean sortByOk = sort_By_fields.contains(sortBy.toLowerCase().trim());
         boolean directionOk = direction_fields.contains(direction.toLowerCase().trim());
-        if (name != null&&name.isBlank()){
+        if (name != null && name.isBlank()) {
             name = null;
         }
+        if (page < 0 || size <= 0) {
+            throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");}
+            if (!sortByOk || !directionOk) {
+                throw new WrongParameterException("invalid sorting input sortBy should be name,price,id or quantity and direction is desc or asc");
+            }
+            int safeSize = Math.min(size, 50);
+            Sort.Direction sortDirection = Sort.Direction.fromString(direction.trim().toLowerCase());
+            String cleansortBy = sortBy.trim().toLowerCase();
+            Sort sort = Sort.by(sortDirection, cleansortBy);
+            if (!cleansortBy.equals("id")) {
+                sort = Sort.by(sortDirection, cleansortBy).and(Sort.by("id").descending());
+            }
+            Pageable pageable = PageRequest.of(page, safeSize, sort);
 
-        if (!sortByOk || !directionOk||page <0 || size<=0) {
-            throw new WrongParameterException();
+            Page<Product> productPage;
+            if (name == null && categoryId != null) {
+                productPage = productRepository.findByCategoryId(categoryId, pageable);
+            } else if (name != null && categoryId == null) {
+                productPage = productRepository.findByNameContainingIgnoreCase(name.trim(), pageable);
+            } else if (name != null && categoryId != null) {
+                productPage = productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, name.trim(), pageable);
+            } else {
+                productPage = productRepository.findAll(pageable);
+            }
+            return productPage.map(product -> productMapper.toResponse(product));
+
         }
-        int safeSize = Math.min(size, 50);
-       Sort.Direction sortDirection = Sort.Direction.fromString(direction.trim().toLowerCase());
-       String cleansortBy = sortBy.trim().toLowerCase();
-       Sort sort = Sort.by(sortDirection,cleansortBy);
-       if (!cleansortBy.equals("id")){
-           sort = Sort.by(sortDirection,cleansortBy).and(Sort.by("id").descending());
-       }
-        Pageable pageable = PageRequest.of(page, safeSize, sort);
-
-        Page<Product> productPage ;
-       if (name == null && categoryId != null) {
-            productPage = productRepository.findByCategoryId(categoryId, pageable);
-        } else if (name != null && categoryId == null) {
-            productPage = productRepository.findByNameContainingIgnoreCase(name.trim(), pageable);
-        } else if (name != null && categoryId != null) {
-            productPage = productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, name.trim(), pageable);
-        }else { productPage = productRepository.findAll(pageable);}
-        return productPage.map(product -> productMapper.toResponse(product));
-
     }
-}
+

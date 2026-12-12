@@ -5,10 +5,13 @@ import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.entity.Category;
 import com.example.inventory.exception.CategoryNotFoundException;
 import com.example.inventory.exception.RepeatedCategoryNameException;
+import com.example.inventory.exception.WrongParameterException;
 import com.example.inventory.mapper.CategoryMapper;
 import com.example.inventory.repository.CategoryRepository;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +43,12 @@ public class CategoryService {
     }
 
     @Transactional(readOnly = true)
-    public Page<CategoryResponse> findAll(Pageable pageable) {
+    public Page<CategoryResponse> findAll(int page, int size) {
+        if (page <0 || size<=0){
+            throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
+        }
+        int safeSize = Math.min(size,50);
+        Pageable pageable = PageRequest.of(page,safeSize);
         Page<Category> categoryPage = categoryRepository.findAll(pageable);
         return categoryPage.map(category -> categoryMapper.toResponse(category));
 

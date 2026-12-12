@@ -36,12 +36,8 @@ public class CategoryController {
     @GetMapping
     public ResponseEntity<Page<CategoryResponse>> getAll(@RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "10") int size){
-        if (page <0 || size<=0){
-          return ResponseEntity.badRequest().build();
-        }
-        int safeSize = Math.min(size,50);
-        Pageable pageable = PageRequest.of(page,safeSize);
-        Page<CategoryResponse> categoryList = categoryService.findAll(pageable);
+
+        Page<CategoryResponse> categoryList = categoryService.findAll(page, size);
 
     return ResponseEntity.ok().body(categoryList);
     }
