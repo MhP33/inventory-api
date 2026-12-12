@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> uniqueHandler(DataIntegrityViolationException ex) {
-        return build(HttpStatus.CONFLICT, " category name exists or foreign key is missing");
+        return build(HttpStatus.CONFLICT, " Data integrity violation: duplicate value or invalid reference");
 
     }
 

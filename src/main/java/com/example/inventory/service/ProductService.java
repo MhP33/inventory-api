@@ -71,9 +71,9 @@ public class ProductService {
     public Page<ProductResponse> search(String name, Long categoryId, String direction, String sortBy, int page, int size) {
         List<String> sort_By_fields = List.of("name", "price", "id", "quantity");
         List<String> direction_fields = List.of("desc", "asc");
-        boolean sortByOk = sort_By_fields.contains(sortBy.toLowerCase());
-        boolean directionOk = direction_fields.contains(direction.toLowerCase());
-        if (name.isBlank()){
+        boolean sortByOk = sort_By_fields.contains(sortBy.toLowerCase().trim());
+        boolean directionOk = direction_fields.contains(direction.toLowerCase().trim());
+        if (name != null&&name.isBlank()){
             name = null;
         }
 
@@ -81,12 +81,14 @@ public class ProductService {
             throw new WrongParameterException();
         }
         int safeSize = Math.min(size, 50);
-        Sort sort = Sort.by(sortBy.toLowerCase()).descending().and(Sort.by("id").ascending());
-        Sort sortAsc = Sort.by(sortBy.toLowerCase()).ascending().and(Sort.by("id").ascending());
+       Sort.Direction sortDirection = Sort.Direction.fromString(direction.trim().toLowerCase());
+       String cleansortBy = sortBy.trim().toLowerCase();
+       Sort sort = Sort.by(sortDirection,cleansortBy);
+       if (!cleansortBy.equals("id")){
+           sort = Sort.by(sortDirection,cleansortBy).and(Sort.by("id").descending());
+       }
         Pageable pageable = PageRequest.of(page, safeSize, sort);
-        if (direction.trim().equalsIgnoreCase("asc")) {
-            pageable = PageRequest.of(page, safeSize, sortAsc);
-        }
+
         Page<Product> productPage ;
        if (name == null && categoryId != null) {
             productPage = productRepository.findByCategoryId(categoryId, pageable);
