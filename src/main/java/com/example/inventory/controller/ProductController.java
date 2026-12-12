@@ -33,7 +33,11 @@ public class ProductController {
         return ResponseEntity.ok().body(findedProduct);
     }
     @GetMapping
-    public ResponseEntity<Page<ProductResponse>> getAll(@RequestParam(defaultValue = "0") int page,
+    public ResponseEntity<Page<ProductResponse>> getAll(@RequestParam(required = false) String direction,
+                                                        @RequestParam (required = false) String sortBy,
+                                                        @RequestParam(required = false) Long categoryId,
+                                                        @RequestParam (required = false) String name,
+                                                        @RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "10") int size){
         if (page <0 || size<=0){
             return ResponseEntity.badRequest().build();

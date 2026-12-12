@@ -71,4 +71,9 @@ public class ProductService {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
         productRepository.delete(product);
     }
+
+    @Transactional
+    public Page<ProductResponse> search(Pageable pageable){
+
+    }
 }
