@@ -46,12 +46,6 @@ public class ProductService {
 
     }
 
-    @Transactional(readOnly = true)
-    public Page<ProductResponse> findAll(Pageable pageable) {
-        Page<Product> productPage = productRepository.findAll(pageable);
-        return productPage.map(product -> productMapper.toResponse(product));
-    }
-
     @Transactional
     public ProductResponse updateProduct(Long id, ProductUpdateRequest productUpdateRequest) {
         Product product = productRepository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
@@ -72,7 +66,7 @@ public class ProductService {
         productRepository.delete(product);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<ProductResponse> search(String name, Long categoryId, String direction, String sortBy, int size, int page) {
         List<String> sort_By_fields = List.of("name", "price", "id", "quantity");
         List<String> direction_fields = List.of("desc", "asc");
@@ -83,7 +77,6 @@ public class ProductService {
             throw new WrongParameterException();
         }
         int safeSize = Math.min(size, 50);
-
         Sort sort = Sort.by(sortBy.toLowerCase()).descending().and(Sort.by("name").descending());
         Sort sortAsc = Sort.by(sortBy.toLowerCase()).ascending().and(Sort.by("name").descending());
         Pageable pageable = PageRequest.of(page, safeSize, sort);
