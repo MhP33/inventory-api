@@ -78,7 +78,7 @@ public class ProductService {
             name = null;
         }
         if (page < 0 || size <= 0) {
-            throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");}
+            throw new WrongParameterException("page must be 0 or greater and size must be at least 1");}
             if (!sortByOk || !directionOk) {
                 throw new WrongParameterException("invalid sorting input sortBy should be name,price,id or quantity and direction is desc or asc");
             }

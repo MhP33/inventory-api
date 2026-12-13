@@ -4,10 +4,10 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public record StockMovementRequest(@NotNull(message = "productId is required")
-                                   @Min(value = 1, message = "productId cannot be negative")
+                                   @Min(value = 1, message = "productId cannot be negative or Zero")
                                    Long productId,
                                    @NotNull(message = "warehouseId is required")
-                                   @Min(value = 1, message = "warehouseId cannot be negative")
+                                   @Min(value = 1, message = "warehouseId cannot be negative or Zero")
                                    Long warehouseId,
                                    @NotNull(message = "movement type is required IN or OUT")
                                    MovementType type,

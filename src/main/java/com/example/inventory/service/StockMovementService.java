@@ -37,25 +37,26 @@ public class StockMovementService {
         Product product = productRepository.findById(request.productId()).orElseThrow(() -> new ProductNotFoundException(request.productId()));
         Warehouse warehouse = warehouseRepository.findById(request.warehouseId()).orElseThrow(() -> new WarehouseNotFoundException(request.warehouseId()));
         StockMovement stockMovement = stockMovementMapper.toEntity(request);
-        if (request.type().equals(MovementType.IN)) {
-            int productNewQuantity = product.getQuantity() + request.amount();
-            product.setQuantity(productNewQuantity);
-            stockMovement.setProduct(product);
-            stockMovement.setWarehouse(warehouse);
-            StockMovement stockAdded =stockMovementRepo.save(stockMovement);
-            return stockMovementMapper.toResponse(stockAdded);
-        } else {
-            if (request.amount() > product.getQuantity()) {
-                throw new StockLowException(product.getQuantity());
+        switch (request.type()) {
+            case IN -> {
+                int productNewQuantity = product.getQuantity() + request.amount();
+                product.setQuantity(productNewQuantity);
             }
-            int productNewQuantity = product.getQuantity() - request.amount();
-            product.setQuantity(productNewQuantity);
-            stockMovement.setProduct(product);
-            stockMovement.setWarehouse(warehouse);
-            StockMovement stockAdded =stockMovementRepo.save(stockMovement);
-            return stockMovementMapper.toResponse(stockAdded);
+            case OUT -> {
+                if (request.amount() <= product.getQuantity()) {
+                    int productNewQuantity = product.getQuantity() - request.amount();
+                    product.setQuantity(productNewQuantity);
+                } else {
+                    throw new StockLowException(product.getQuantity(), request.amount());
+                }
+            }
         }
+        stockMovement.setWarehouse(warehouse);
+        stockMovement.setProduct(product);
+        StockMovement stockAdded = stockMovementRepo.save(stockMovement);
+        return stockMovementMapper.toResponse(stockAdded);
     }
+
 
     @Transactional(readOnly = true)
     public StockMovementResponse findById(Long inputId) {
@@ -65,21 +66,20 @@ public class StockMovementService {
 
     @Transactional(readOnly = true)
     public Page<StockMovementResponse> findAll(Long productId, int page, int size) {
-       boolean hasProduct = productId != null;
         Sort sort = Sort.by("createdAt").descending().and(Sort.by("id").descending());
-        if (page <0 || size <= 0){
-            throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
+        if (page < 0 || size <= 0) {
+            throw new WrongParameterException("page must be 0 or greater and size must be at least 1");
         }
-        int safeSize = Math.min(size,20);
+        int safeSize = Math.min(size, 20);
         Pageable pageable = PageRequest.of(page, safeSize, sort);
         Page<StockMovement> stockMovements;
-        if (hasProduct) {
-            boolean productExist = productRepository.existsById(productId);
-            if (productExist){stockMovements = stockMovementRepo.findByProductId(productId, pageable);
-                return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));}
-           else { throw new ProductNotFoundException(productId);}
-        } stockMovements = stockMovementRepo.findAll(pageable);
-        return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));
-    }
 
+        if (productId != null && !productRepository.existsById(productId)){
+            throw new ProductNotFoundException(productId);
+        }
+        if (productId != null) {
+            stockMovements = stockMovementRepo.findByProductId(productId,pageable);
+        }else { stockMovements = stockMovementRepo.findAll(pageable); }
+        return stockMovements.map(movement -> stockMovementMapper.toResponse(movement));
+    }
 }
