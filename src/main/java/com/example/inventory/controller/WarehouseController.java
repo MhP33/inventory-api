@@ -38,10 +38,10 @@ public class WarehouseController {
 
         return ResponseEntity.ok().body(warehouseList);
     }
-    @PatchMapping("/{id}")
-    public ResponseEntity<WarehouseResponse> updateName(@PathVariable Long id,
+    @PutMapping("/{id}")
+    public ResponseEntity<WarehouseResponse> update(@PathVariable Long id,
                                                        @Valid @RequestBody WarehouseRequest warehouseRequest ){
-        WarehouseResponse response= warehouseService.editName(id,warehouseRequest);
+        WarehouseResponse response= warehouseService.update(id,warehouseRequest);
         return ResponseEntity.ok().body(response);
     }
     @DeleteMapping("/{id}")

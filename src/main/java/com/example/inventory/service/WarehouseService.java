@@ -54,13 +54,17 @@ public class WarehouseService {
     }
 
     @Transactional
-    public WarehouseResponse editName(Long id, WarehouseRequest warehouseRequest) {
+    public WarehouseResponse update(Long id, WarehouseRequest warehouseRequest) {
         Warehouse warehouse = warehouseRepository.findById(id).orElseThrow(() -> new WarehouseNotFoundException(id));
         boolean nameNotOk = warehouseRepository.existsByNameIgnoreCaseAndIdNot(warehouseRequest.name(), id);
         if (nameNotOk) {
             throw new RepeatedWarehouseNameException(warehouseRequest.name());
         }
+        boolean hasLocation = warehouseRequest.location()!=null;
+        if (hasLocation){
         warehouse.setName(warehouseRequest.name());
+        warehouse.setLocation(warehouseRequest.location());}
+        else {warehouse.setName(warehouseRequest.name());}
         Warehouse newWarehouse = warehouseRepository.save(warehouse);
         return warehouseMapper.toResponse(newWarehouse);
     }

@@ -1,5 +1,4 @@
 package com.example.inventory.repository;
-
 import com.example.inventory.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

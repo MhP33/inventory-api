@@ -44,6 +44,16 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
+    @ExceptionHandler(StockMovementNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(StockMovementNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(StockLowException.class)
+    public ResponseEntity<ErrorResponse> lowStockHandle(StockLowException ex){
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
 
     @ExceptionHandler(RepeatedCategoryNameException.class)
     public ResponseEntity<ErrorResponse> handleRepeatedName(RepeatedCategoryNameException ex) {

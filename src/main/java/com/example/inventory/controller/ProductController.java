@@ -1,5 +1,4 @@
 package com.example.inventory.controller;
-
 import com.example.inventory.dto.*;
 import com.example.inventory.service.ProductService;
 import jakarta.validation.Valid;
@@ -13,7 +12,6 @@ import java.net.URI;
 @RequestMapping("/api/products")
 public class ProductController {
     private final ProductService productService;
-
     public ProductController(ProductService productService) {
         this.productService = productService;
     }

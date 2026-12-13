@@ -1,10 +1,6 @@
 package com.example.inventory.mapper;
-
-import com.example.inventory.dto.CategoryRequest;
-import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.dto.WarehouseRequest;
 import com.example.inventory.dto.WarehouseResponse;
-import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Warehouse;
 import org.springframework.stereotype.Component;
 

@@ -1,5 +1,4 @@
 package com.example.inventory.service;
-
 import com.example.inventory.dto.CategoryRequest;
 import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.entity.Category;

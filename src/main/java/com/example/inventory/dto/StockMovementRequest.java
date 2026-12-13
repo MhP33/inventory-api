@@ -1,4 +1,18 @@
 package com.example.inventory.dto;
+import com.example.inventory.entity.MovementType;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
-public record StockMovementRequest() {
+public record StockMovementRequest(@NotNull(message = "productId is required")
+                                   @Min(value = 0, message = "productId cannot be negative")
+                                   Long productId,
+                                   @NotNull(message = "warehouseId is required")
+                                   @Min(value = 0, message = "warehouseId cannot be negative")
+                                   Long warehouseId,
+                                   @NotNull(message = "movement type is required IN or OUT")
+                                   MovementType type,
+                                   @NotNull(message = "amount is required")
+                                   @Min(value = 0, message = "amount cannot be negative")
+                                   Integer amount) {
+
 }
