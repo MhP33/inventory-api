@@ -39,12 +39,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleNotFound(ProductNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
+    @ExceptionHandler(WarehouseNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(WarehouseNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
 
 
     @ExceptionHandler(RepeatedCategoryNameException.class)
     public ResponseEntity<ErrorResponse> handleRepeatedName(RepeatedCategoryNameException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
+
+    @ExceptionHandler(RepeatedWarehouseNameException.class)
+    public ResponseEntity<ErrorResponse> handleRepeatedName(RepeatedWarehouseNameException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
 
     @ExceptionHandler(RepeatedProductNameException.class)
     public ResponseEntity<ErrorResponse> handleRepeatedName(RepeatedProductNameException ex) {
