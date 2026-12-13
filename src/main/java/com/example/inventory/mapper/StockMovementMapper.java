@@ -2,6 +2,9 @@ package com.example.inventory.mapper;
 import com.example.inventory.dto.StockMovementRequest;
 import com.example.inventory.dto.StockMovementResponse;
 import com.example.inventory.entity.StockMovement;
+import org.springframework.stereotype.Component;
+
+@Component
 public class StockMovementMapper {
     public StockMovement toEntity(StockMovementRequest request){
         StockMovement stockMovement = new StockMovement();

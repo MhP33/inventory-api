@@ -32,7 +32,8 @@ public class StockMovementController {
     public ResponseEntity<Page<StockMovementResponse>> getMovementDefault(@RequestParam(required = false) Long productId,
                                                                           @RequestParam(defaultValue = "0") int page,
                                                                           @RequestParam(defaultValue = "10") int size){
-
+        Page<StockMovementResponse> response = stockMovementService.findAll(productId,page,size);
+        return ResponseEntity.ok().body(response);
 
     }
 
