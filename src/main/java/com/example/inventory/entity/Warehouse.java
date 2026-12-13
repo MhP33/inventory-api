@@ -8,8 +8,8 @@ public class Warehouse {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(unique = true)
-    String name;
-    String location;
+   private String name;
+   private String location;
 
     public String getName() {
         return name;

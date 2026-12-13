@@ -18,8 +18,18 @@ public class StockMovement {
     @JoinColumn(name = "warehouse_id", nullable = false)
     private Warehouse warehouse;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private MovementType movementType;
-    private Integer quantity;
-    private LocalDateTime localDateTime;
 
+    @Column(nullable = false)
+    private Integer amount;
+
+    @Column(name = "createdAt" , nullable = false, updatable = false)
+    private LocalDateTime createdAt ;
+
+    @PrePersist
+    protected void createdAt(){
+        this.createdAt = LocalDateTime.now();
+    }
 }
