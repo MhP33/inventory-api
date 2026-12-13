@@ -44,7 +44,7 @@ public class CategoryService {
     @Transactional(readOnly = true)
     public Page<CategoryResponse> findAll(int page, int size) {
         if (page <0 || size<=0){
-            throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
+            throw new WrongParameterException("page must be 0 or greater and size must be at least 1");
         }
         int safeSize = Math.min(size,50);
         Sort sort = Sort.by("id").descending();
