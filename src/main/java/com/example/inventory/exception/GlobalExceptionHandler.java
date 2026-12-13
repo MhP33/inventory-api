@@ -7,10 +7,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -81,11 +83,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleDefault(Exception ex) {
-        log.error("unexpected error ", ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "something went wrong");
-    }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleBadBody(HttpMessageNotReadableException ex) {
@@ -103,5 +100,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadParam(MethodArgumentTypeMismatchException ex) {
 
         return build(HttpStatus.BAD_REQUEST, "User request is not acceptable");
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResourse(NoResourceFoundException ex){
+        return build(HttpStatus.NOT_FOUND, "request not found");
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleNotSupportHttpRequest(HttpRequestMethodNotSupportedException ex){
+        return build(HttpStatus.METHOD_NOT_ALLOWED, ex.getMessage());
+    }
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleDefault(Exception ex) {
+        log.error("unexpected error ", ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "something went wrong");
     }
 }

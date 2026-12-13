@@ -74,9 +74,10 @@ public class StockMovementService {
         Pageable pageable = PageRequest.of(page, safeSize, sort);
         Page<StockMovement> stockMovements;
         if (hasProduct) {
-            Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
-            stockMovements = stockMovementRepo.findByProductId(productId, pageable);
-            return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));
+            boolean productExist = productRepository.existsById(productId);
+            if (productExist){stockMovements = stockMovementRepo.findByProductId(productId, pageable);
+                return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));}
+           else { throw new ProductNotFoundException(productId);}
         } stockMovements = stockMovementRepo.findAll(pageable);
         return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));
     }
