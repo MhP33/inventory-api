@@ -36,26 +36,24 @@ public class StockMovementService {
     public StockMovementResponse stockMovement(StockMovementRequest request) {
         Product product = productRepository.findById(request.productId()).orElseThrow(() -> new ProductNotFoundException(request.productId()));
         Warehouse warehouse = warehouseRepository.findById(request.warehouseId()).orElseThrow(() -> new WarehouseNotFoundException(request.warehouseId()));
-        StockMovement stockMovement = new StockMovement();
+        StockMovement stockMovement = stockMovementMapper.toEntity(request);
         if (request.type().equals(MovementType.IN)) {
             int productNewQuantity = product.getQuantity() + request.amount();
             product.setQuantity(productNewQuantity);
-            stockMovement.setMovementType(MovementType.IN);
             stockMovement.setProduct(product);
             stockMovement.setWarehouse(warehouse);
-            stockMovement.setAmount(request.amount());
-            return stockMovementMapper.toResponse(stockMovement);
+            StockMovement stockAdded =stockMovementRepo.save(stockMovement);
+            return stockMovementMapper.toResponse(stockAdded);
         } else {
             if (request.amount() > product.getQuantity()) {
                 throw new StockLowException(product.getQuantity());
             }
             int productNewQuantity = product.getQuantity() - request.amount();
             product.setQuantity(productNewQuantity);
-            stockMovement.setMovementType(MovementType.OUT);
             stockMovement.setProduct(product);
             stockMovement.setWarehouse(warehouse);
-            stockMovement.setAmount(request.amount());
-            return stockMovementMapper.toResponse(stockMovement);
+            StockMovement stockAdded =stockMovementRepo.save(stockMovement);
+            return stockMovementMapper.toResponse(stockAdded);
         }
     }
 
@@ -67,8 +65,7 @@ public class StockMovementService {
 
     @Transactional(readOnly = true)
     public Page<StockMovementResponse> findAll(Long productId, int page, int size) {
-        boolean hasproductId = productId != null;
-        Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+       boolean hasProduct = productId != null;
         Sort sort = Sort.by("createdAt").descending().and(Sort.by("id").descending());
         if (page <0 || size <= 0){
             throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
@@ -76,9 +73,11 @@ public class StockMovementService {
         int safeSize = Math.min(size,20);
         Pageable pageable = PageRequest.of(page, safeSize, sort);
         Page<StockMovement> stockMovements;
-        if (hasproductId) {
+        if (hasProduct) {
+            Product product = productRepository.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
             stockMovements = stockMovementRepo.findByProductId(productId, pageable);
-        } else stockMovements = stockMovementRepo.findAll(pageable);
+            return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));
+        } stockMovements = stockMovementRepo.findAll(pageable);
         return stockMovements.map(StockMovement -> stockMovementMapper.toResponse(StockMovement));
     }
 

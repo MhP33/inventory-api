@@ -11,6 +11,7 @@ import com.example.inventory.repository.WarehouseRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,14 +48,15 @@ public class WarehouseService {
             throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
         }
         int safeSize = Math.min(size,50);
-        Pageable pageable = PageRequest.of(page,safeSize);
+        Sort sort = Sort.by("id").descending();
+        Pageable pageable = PageRequest.of(page,safeSize,sort);
         Page<Warehouse> warehousePage = warehouseRepository.findAll(pageable);
         return warehousePage.map(warehouse -> warehouseMapper.toResponse(warehouse));
 
     }
 
     @Transactional
-    public WarehouseResponse update(Long id, WarehouseRequest warehouseRequest) {
+    public WarehouseResponse updatePatch(Long id, WarehouseRequest warehouseRequest) {
         Warehouse warehouse = warehouseRepository.findById(id).orElseThrow(() -> new WarehouseNotFoundException(id));
         boolean nameNotOk = warehouseRepository.existsByNameIgnoreCaseAndIdNot(warehouseRequest.name(), id);
         if (nameNotOk) {
@@ -65,6 +67,20 @@ public class WarehouseService {
         warehouse.setName(warehouseRequest.name());
         warehouse.setLocation(warehouseRequest.location());}
         else {warehouse.setName(warehouseRequest.name());}
+        Warehouse newWarehouse = warehouseRepository.save(warehouse);
+        return warehouseMapper.toResponse(newWarehouse);
+    }
+
+    @Transactional
+    public WarehouseResponse updatePut(Long id, WarehouseRequest warehouseRequest) {
+        Warehouse warehouse = warehouseRepository.findById(id).orElseThrow(() -> new WarehouseNotFoundException(id));
+        boolean nameNotOk = warehouseRepository.existsByNameIgnoreCaseAndIdNot(warehouseRequest.name(), id);
+        if (nameNotOk) {
+            throw new RepeatedWarehouseNameException(warehouseRequest.name());
+        }
+            warehouse.setName(warehouseRequest.name());
+            warehouse.setLocation(warehouseRequest.location());
+
         Warehouse newWarehouse = warehouseRepository.save(warehouse);
         return warehouseMapper.toResponse(newWarehouse);
     }

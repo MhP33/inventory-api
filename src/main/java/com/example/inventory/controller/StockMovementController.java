@@ -7,6 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
+
 @RestController
 @RequestMapping("/api/stock-movement")
 public class StockMovementController {
@@ -19,7 +21,7 @@ public class StockMovementController {
     @PostMapping
     public ResponseEntity<StockMovementResponse> stockMovement(@Valid @RequestBody StockMovementRequest request) {
         StockMovementResponse response = stockMovementService.stockMovement(request);
-        return ResponseEntity.ok().body(response);
+        return ResponseEntity.created(URI.create("/api/stock-movements/" + response.id())).body(response);
     }
 
     @GetMapping("/{id}")

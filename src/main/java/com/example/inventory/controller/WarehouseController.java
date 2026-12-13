@@ -39,11 +39,19 @@ public class WarehouseController {
         return ResponseEntity.ok().body(warehouseList);
     }
     @PutMapping("/{id}")
-    public ResponseEntity<WarehouseResponse> update(@PathVariable Long id,
+    public ResponseEntity<WarehouseResponse> updatePut(@PathVariable Long id,
                                                        @Valid @RequestBody WarehouseRequest warehouseRequest ){
-        WarehouseResponse response= warehouseService.update(id,warehouseRequest);
+        WarehouseResponse response= warehouseService.updatePut(id,warehouseRequest);
         return ResponseEntity.ok().body(response);
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<WarehouseResponse> updatePach(@PathVariable Long id,
+                                                    @Valid @RequestBody WarehouseRequest warehouseRequest ){
+        WarehouseResponse response= warehouseService.updatePatch(id,warehouseRequest);
+        return ResponseEntity.ok().body(response);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteWarehouse(@PathVariable Long id){
         warehouseService.deleteWarehouse(id);

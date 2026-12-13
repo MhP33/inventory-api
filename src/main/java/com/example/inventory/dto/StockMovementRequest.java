@@ -12,7 +12,7 @@ public record StockMovementRequest(@NotNull(message = "productId is required")
                                    @NotNull(message = "movement type is required IN or OUT")
                                    MovementType type,
                                    @NotNull(message = "amount is required")
-                                   @Min(value = 0, message = "amount cannot be negative")
+                                   @Min(value = 1, message = "amount cannot be negative or zero")
                                    Integer amount) {
 
 }

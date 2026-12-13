@@ -10,6 +10,7 @@ import com.example.inventory.repository.CategoryRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +47,8 @@ public class CategoryService {
             throw new WrongParameterException("invalid page and size input shouldn't be negative and be size must be more than 1");
         }
         int safeSize = Math.min(size,50);
-        Pageable pageable = PageRequest.of(page,safeSize);
+        Sort sort = Sort.by("id").descending();
+        Pageable pageable = PageRequest.of(page,safeSize,sort);
         Page<Category> categoryPage = categoryRepository.findAll(pageable);
         return categoryPage.map(category -> categoryMapper.toResponse(category));
 
