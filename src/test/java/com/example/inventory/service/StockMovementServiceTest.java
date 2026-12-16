@@ -6,20 +6,20 @@ import com.example.inventory.entity.*;
 import com.example.inventory.exception.ProductNotFoundException;
 import com.example.inventory.exception.StockLowException;
 import com.example.inventory.exception.WarehouseNotFoundException;
+import com.example.inventory.exception.WrongParameterException;
 import com.example.inventory.mapper.StockMovementMapper;
 import com.example.inventory.repository.ProductRepository;
 import com.example.inventory.repository.StockMovementRepository;
 import com.example.inventory.repository.WarehouseRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.math.BigDecimal;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -41,14 +41,23 @@ class StockMovementServiceTest {
     @InjectMocks
     StockMovementService stockMovementService;
 
-    @Test
-    void createStockMovement_in_wheninputOk() {
-        Product fakeProduct = new Product();
+    private Product fakeProduct;
+    private Warehouse fakeWarehouse;
+
+    @BeforeEach
+    void setUp() {
+        fakeProduct = new Product();
         fakeProduct.setName("ps5");
         fakeProduct.setPrice(BigDecimal.valueOf(100));
         fakeProduct.setQuantity(5);
-        Warehouse fakeWarehouse = new Warehouse();
+        fakeWarehouse = new Warehouse();
         fakeWarehouse.setName("abuzar");
+    }
+
+
+    @Test
+    void stockMovement_increasesQuantity_whenTypeIsIn() {
+
         StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.IN, 10);
         when(productRepository.findById(1L)).thenReturn(Optional.of(fakeProduct));
         when(warehouseRepository.findById(2L)).thenReturn(Optional.of(fakeWarehouse));
@@ -68,13 +77,8 @@ class StockMovementServiceTest {
     }
 
     @Test
-    void createStockMovement_out_wheninputOk() {
-        Product fakeProduct = new Product();
-        fakeProduct.setName("ps5");
-        fakeProduct.setPrice(BigDecimal.valueOf(100));
+    void stockMovement_decreasesQuantity_whenTypeIsOutAndStockIsEnough() {
         fakeProduct.setQuantity(15);
-        Warehouse fakeWarehouse = new Warehouse();
-        fakeWarehouse.setName("abuzar");
         StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.OUT, 3);
         when(productRepository.findById(1L)).thenReturn(Optional.of(fakeProduct));
         when(warehouseRepository.findById(2L)).thenReturn(Optional.of(fakeWarehouse));
@@ -93,13 +97,9 @@ class StockMovementServiceTest {
     }
 
     @Test
-    void createStockMovement_out_wheninputandoutidEven() {
-        Product fakeProduct = new Product();
-        fakeProduct.setName("ps5");
-        fakeProduct.setPrice(BigDecimal.valueOf(100));
+    void stockMovement_allowsOutToZero_whenAmountEqualsStock() {
         fakeProduct.setQuantity(12);
-        Warehouse fakeWarehouse = new Warehouse();
-        fakeWarehouse.setName("abuzar");
+
         StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.OUT, 12);
         when(productRepository.findById(1L)).thenReturn(Optional.of(fakeProduct));
         when(warehouseRepository.findById(2L)).thenReturn(Optional.of(fakeWarehouse));
@@ -119,49 +119,56 @@ class StockMovementServiceTest {
     }
 
     @Test
-    void createStockMovement_out_WhenStockLow() {
-        Product fakeProduct = new Product();
-        fakeProduct.setName("xbox");
-        fakeProduct.setPrice(BigDecimal.valueOf(95));
+    void stockMovement_throwsStockLow_whenAmountExceedsStock() {
+
         fakeProduct.setQuantity(12);
-        Warehouse fakeWarehouse = new Warehouse();
-        fakeWarehouse.setName("enghelab");
         StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.OUT, 20);
         when(productRepository.findById(1L)).thenReturn(Optional.of(fakeProduct));
         when(warehouseRepository.findById(2L)).thenReturn(Optional.of(fakeWarehouse));
 
         assertThrows(StockLowException.class, () -> stockMovementService.stockMovement(request));
-        verify(stockMovementRepository,never()).save(any());
+        assertEquals(12, fakeProduct.getQuantity());
+
+        verify(stockMovementRepository, never()).save(any());
 
     }
 
     @Test
-    void createStockMovement_InOrOut_WhenProductNotFound(){
+    void stockMovement_throwsProductNotFound_whenProductDoesNotExist() {
 
-        StockMovementRequest request = new StockMovementRequest(1L,2L,MovementType.OUT,9);
+        StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.OUT, 9);
         when(productRepository.findById(1L)).thenReturn(Optional.empty());
 
-        assertThrows(ProductNotFoundException.class,()-> stockMovementService.stockMovement(request));
-        verify(stockMovementRepository,never()).save(any());
+        assertThrows(ProductNotFoundException.class, () -> stockMovementService.stockMovement(request));
+        verify(stockMovementRepository, never()).save(any());
 
     }
 
     @Test
-    void createStockMovement_InOrOut_WhenWarehouseNotFound(){
-        Product fakeProduct = new Product();
-        fakeProduct.setName("xbox");
-        fakeProduct.setPrice(BigDecimal.valueOf(95));
+    void stockMovement_throwsWarehouseNotFound_whenWarehouseDoesNotExist() {
         fakeProduct.setQuantity(12);
 
-        StockMovementRequest request = new StockMovementRequest(1L,2L,MovementType.OUT,60);
+        StockMovementRequest request = new StockMovementRequest(1L, 2L, MovementType.OUT, 5);
         when(productRepository.findById(1L)).thenReturn(Optional.of(fakeProduct));
         when(warehouseRepository.findById(2L)).thenReturn(Optional.empty());
 
-        assertThrows(WarehouseNotFoundException.class,()-> stockMovementService.stockMovement(request));
-        verify(stockMovementRepository,never()).save(any());
+        assertThrows(WarehouseNotFoundException.class, () -> stockMovementService.stockMovement(request));
+        assertEquals(12,fakeProduct.getQuantity());
+        verify(stockMovementRepository, never()).save(any());
 
     }
 
+    @Test
+    void findAll_throwsWrongParameter_whenSizeIsNegative() {
+        assertThrows(WrongParameterException.class, () -> stockMovementService.findAll(1L, 2, -1));
+    }
+
+    @Test
+    void findAll_throwsProductNotFound_whenProductDoesNotExist() {
+         when(productRepository.existsById(1L)).thenReturn(false);
+
+        assertThrows(ProductNotFoundException.class, () -> stockMovementService.findAll(1L, 2, 10));
+    }
 
 
 }
