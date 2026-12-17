@@ -53,7 +53,7 @@ public class StockFlowIntegrationTest {
     }
 
     @Test
-    void testMakeNew() throws Exception {
+    void inAndOut_validRequest_updatesStock() throws Exception {
         Category newCategory = new Category();
         newCategory.setName("salam");
         Category category = categoryRepository.save(newCategory);
@@ -89,7 +89,7 @@ public class StockFlowIntegrationTest {
     }
 
     @Test
-    void testmakenewStockLow() throws Exception {
+    void outMovement_lowStock_returns409() throws Exception {
         Category newCategory = new Category();
         newCategory.setName("watches");
         Category category = categoryRepository.save(newCategory);
@@ -116,7 +116,7 @@ public class StockFlowIntegrationTest {
 
 
     @Test
-    void testmakenewconflict() throws Exception {
+    void createProduct_duplicateName_returns409() throws Exception {
         Category newCategory = new Category();
         newCategory.setName("watches");
         Category category = categoryRepository.save(newCategory);
@@ -134,7 +134,7 @@ public class StockFlowIntegrationTest {
 
 
     @Test
-    void productIdconflictTest() throws Exception {
+    void getMovements_byProductId_returnsOnlyItsOwn() throws Exception {
         Category newCategory = new Category();
         newCategory.setName("watches");
         Category category = categoryRepository.save(newCategory);
@@ -182,7 +182,6 @@ public class StockFlowIntegrationTest {
         mockMvc.perform(post("/api/stock-movements")
                 .contentType(MediaType.APPLICATION_JSON).content(body4))
                 .andExpect(status().isCreated());
-
 
 
         mockMvc.perform(get("/api/stock-movements?productId=" + product2.getId()))
