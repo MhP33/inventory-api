@@ -1,5 +1,4 @@
 package com.example.inventory;
-
 import com.example.inventory.entity.Category;
 import com.example.inventory.entity.Product;
 import com.example.inventory.entity.Warehouse;
@@ -7,6 +6,7 @@ import com.example.inventory.repository.CategoryRepository;
 import com.example.inventory.repository.ProductRepository;
 import com.example.inventory.repository.StockMovementRepository;
 import com.example.inventory.repository.WarehouseRepository;
+import org.aopalliance.aop.AspectException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,9 +15,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.math.BigDecimal;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -83,7 +81,10 @@ public class StockFlowIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyOut)).andExpect(status().isCreated());
 
-        assertEquals(12, productRepository.findById(product.getId()).get().getQuantity());
+        Product updatedProduct = productRepository.findById(product.getId())
+                        .orElseThrow(()-> new AspectException("product not found in database"));
+
+        assertEquals(12, updatedProduct.getQuantity());
         assertEquals(2, stockMovementRepository.count());
 
     }
@@ -110,7 +111,10 @@ public class StockFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
 
-        assertEquals(12, productRepository.findById(product.getId()).get().getQuantity());
+        Product updatedProduct = productRepository.findById(product.getId())
+                .orElseThrow(()-> new AspectException("product not found in database"));
+
+        assertEquals(12, updatedProduct.getQuantity());
         assertEquals(0, stockMovementRepository.count());
     }
 
@@ -130,6 +134,9 @@ public class StockFlowIntegrationTest {
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
+
+        assertEquals(1,productRepository.count());
+
     }
 
 
@@ -186,6 +193,8 @@ public class StockFlowIntegrationTest {
 
         mockMvc.perform(get("/api/stock-movements?productId=" + product2.getId()))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2))
                 .andExpect(jsonPath("$.content[0].productId").value(product2.getId()))
                 .andExpect(jsonPath("$.content[1].productId").value(product2.getId()));
 
