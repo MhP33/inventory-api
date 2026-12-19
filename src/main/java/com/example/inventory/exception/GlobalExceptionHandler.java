@@ -67,6 +67,10 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    @ExceptionHandler(RepeatedUserNameException.class)
+    public ResponseEntity<ErrorResponse> usenameRepeaterhandler(RepeatedUserNameException ex)
+    {return build(HttpStatus.CONFLICT, ex.getMessage());}
+
 
     @ExceptionHandler(RepeatedProductNameException.class)
     public ResponseEntity<ErrorResponse> handleRepeatedName(RepeatedProductNameException ex) {
