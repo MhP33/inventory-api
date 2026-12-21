@@ -1,11 +1,9 @@
 package com.example.inventory.service;
 
-import com.example.inventory.config.PasswordConfig;
 import com.example.inventory.dto.RegisterRequest;
 import com.example.inventory.dto.UserResponse;
 import com.example.inventory.entity.Role;
 import com.example.inventory.entity.User;
-import com.example.inventory.exception.RepeatedCategoryNameException;
 import com.example.inventory.exception.RepeatedUserNameException;
 import com.example.inventory.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,7 +25,7 @@ public class AuthService {
 
     @Transactional
     public UserResponse createUser(RegisterRequest request) {
-        boolean userAlreadyExits = userRepository.existsByUserName(request.username());
+        boolean userAlreadyExits = userRepository.existsByUsername(request.username());
         if (userAlreadyExits) {
             throw new RepeatedUserNameException(request.username());
         }

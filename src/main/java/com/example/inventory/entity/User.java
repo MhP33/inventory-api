@@ -7,15 +7,17 @@ import jakarta.persistence.*;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    private Long id;
 
     @Column(unique = true,nullable = false)
-    String username;
+   private String username;
 
-    String passwordHash;
+    @Column(nullable = false)
+   private String passwordHash;
 
     @Enumerated(EnumType.STRING)
-    Role role;
+    @Column(nullable = false)
+    private Role role;
 
     public String getUsername() {
         return username;

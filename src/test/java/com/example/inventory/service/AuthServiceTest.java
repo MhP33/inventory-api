@@ -36,7 +36,7 @@ class AuthServiceTest {
     void createUser_hashesPasswordAndAssignsStaff_whenRequestIsValid() throws Exception {
 
         RegisterRequest request = new RegisterRequest(" alireza ", "alireza1111");
-        when(userRepository.existsByUserName("alireza")).thenReturn(false);
+        when(userRepository.existsByUsername("alireza")).thenReturn(false);
         when(userRepository.save(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         UserResponse response = authService.createUser(request);
@@ -56,7 +56,7 @@ class AuthServiceTest {
     @Test
     void createUser_throwsRepeatedUserName_whenUsernameAlreadyExists() throws Exception {
         RegisterRequest request = new RegisterRequest(" alireza ", "alireza1111");
-        when(userRepository.existsByUserName(request.username())).thenReturn(true);
+        when(userRepository.existsByUsername(request.username())).thenReturn(true);
         assertThrows(RepeatedUserNameException.class, () -> authService.createUser(request));
         verify(userRepository, never()).save(any());
     }
@@ -67,8 +67,8 @@ class AuthServiceTest {
         RegisterRequest request = new RegisterRequest(" alireza ", "alireza1111");
         RegisterRequest request2 = new RegisterRequest(" mahdi ", "alireza1111");
 
-        when(userRepository.existsByUserName("alireza")).thenReturn(false);
-        when(userRepository.existsByUserName("mahdi")).thenReturn(false);
+        when(userRepository.existsByUsername("alireza")).thenReturn(false);
+        when(userRepository.existsByUsername("mahdi")).thenReturn(false);
         when(userRepository.save(any(User.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
