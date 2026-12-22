@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Size;
 
 public class RepeatedUserNameException extends RuntimeException {
     public RepeatedUserNameException( String username) {
-        super("this username is already exist");
+        super("this username is already exists");
     }
 }

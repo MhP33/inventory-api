@@ -107,7 +107,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNoResourse(NoResourceFoundException ex){
+    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex){
         return build(HttpStatus.NOT_FOUND, "request not found");
     }
 
