@@ -1,9 +1,8 @@
 package com.example.inventory.controller;
-
+import com.example.inventory.config.SecurityConfig;
 import com.example.inventory.dto.StockMovementRequest;
 import com.example.inventory.dto.StockMovementResponse;
 import com.example.inventory.entity.MovementType;
-
 import com.example.inventory.exception.ProductNotFoundException;
 import com.example.inventory.exception.StockLowException;
 import com.example.inventory.exception.StockMovementNotFoundException;
@@ -11,7 +10,9 @@ import com.example.inventory.service.StockMovementService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.http.MediaType;
@@ -27,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @WebMvcTest(StockMovementController.class)
+@Import(SecurityConfig.class)
 class StockMovementControllerTest {
 
     @Autowired
@@ -40,6 +42,7 @@ class StockMovementControllerTest {
 
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void postOkBody() throws Exception {
 
         when(stockMovementService.stockMovement(any(StockMovementRequest.class)))
@@ -57,7 +60,9 @@ class StockMovementControllerTest {
 
     }
 
+
     @Test
+    @WithMockUser(roles = "STAFF")
     void postBadInputAmount() throws Exception {
 
         mockMvc.perform(post("/api/stock-movements").contentType(MediaType.APPLICATION_JSON).content("""
@@ -69,6 +74,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void postBadInputProductIdNotExsits() throws Exception {
 
         mockMvc.perform(post("/api/stock-movements").contentType(MediaType.APPLICATION_JSON).content("""
@@ -79,7 +85,9 @@ class StockMovementControllerTest {
         verify(stockMovementService, never()).stockMovement(any());
     }
 
+
     @Test
+    @WithMockUser(roles = "STAFF")
     void postBadInputTypeInvalid() throws Exception {
         mockMvc.perform(post("/api/stock-movements")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -92,6 +100,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void postValidButStockLow() throws Exception {
 
         when(stockMovementService.stockMovement(any(StockMovementRequest.class)))
@@ -107,6 +116,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void postValidProductNotFound() throws Exception {
         when(stockMovementService.stockMovement(any(StockMovementRequest.class)))
                 .thenThrow(new ProductNotFoundException(1L));
@@ -121,6 +131,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void getIdIsAvailable() throws Exception {
         when(stockMovementService.findById(3L))
                 .thenReturn(new StockMovementResponse(3L, 2L, "smartWatch", 4L, "pasdaran", MovementType.IN, 5, LocalDateTime.now()));
@@ -138,6 +149,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void getIdInvalidId() throws Exception {
         when(stockMovementService.findById(3L))
                 .thenThrow(new StockMovementNotFoundException(3L));
@@ -148,6 +160,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "STAFF")
     void getAllTest() throws Exception {
         when(stockMovementService.findAll(1L, 0, 1))
                 .thenReturn(new PageImpl<>(List.of(new StockMovementResponse(3L, 1L, "smartWatch", 4L, "pasdaran", MovementType.IN, 5, LocalDateTime.now()))));
@@ -166,6 +179,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void deleteTest() throws Exception {
 
         mockMvc.perform(delete("/api/stock-movements/1"))
@@ -174,6 +188,7 @@ class StockMovementControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void putTest() throws Exception {
 
         mockMvc.perform(put("/api/stock-movements/1"))
@@ -181,6 +196,28 @@ class StockMovementControllerTest {
 
     }
 
+    @Test
+    void unAuthorisedGetRequest()throws Exception{
+
+        mockMvc.perform(get("/api/stock-movements/3"))
+                .andExpect(status().isUnauthorized());
+
+        verify(stockMovementService,never()).findById(any());
+    }
+
+
+    @Test
+    void unAuthorisedPostRequest() throws Exception{
+
+        mockMvc.perform(post("/api/stock-movements")
+                        .contentType(MediaType.APPLICATION_JSON).content("""
+                        { "warehouseId":2, "type":"IN" ,"amount":10}
+                        """)).andExpect(status().isUnauthorized());
+
+        verify(stockMovementService,never()).stockMovement(any());
+
+
+    }
 
 }
 

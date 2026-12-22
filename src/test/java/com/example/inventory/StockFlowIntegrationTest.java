@@ -1,11 +1,7 @@
 package com.example.inventory;
-import com.example.inventory.entity.Category;
-import com.example.inventory.entity.Product;
-import com.example.inventory.entity.Warehouse;
-import com.example.inventory.repository.CategoryRepository;
-import com.example.inventory.repository.ProductRepository;
-import com.example.inventory.repository.StockMovementRepository;
-import com.example.inventory.repository.WarehouseRepository;
+
+import com.example.inventory.entity.*;
+import com.example.inventory.repository.*;
 import org.aopalliance.aop.AspectException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,10 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+
 import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -42,12 +42,29 @@ public class StockFlowIntegrationTest {
     @Autowired
     private WarehouseRepository warehouseRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @BeforeEach
     void cleanDatabase() {
         stockMovementRepository.deleteAll();
         productRepository.deleteAll();
         warehouseRepository.deleteAll();
         categoryRepository.deleteAll();
+        userRepository.deleteAll();
+        User userAdmin = new User();
+        userAdmin.setUsername("admin");
+        userAdmin.setRole(Role.ADMIN);
+        userAdmin.setPasswordHash(passwordEncoder.encode("admin1234"));
+        userRepository.save(userAdmin);
+        User userStaff = new User();
+        userStaff.setUsername("staff");
+        userStaff.setRole(Role.STAFF);
+        userStaff.setPasswordHash(passwordEncoder.encode("staff1234"));
+        userRepository.save(userStaff);
     }
 
     @Test
@@ -74,15 +91,17 @@ public class StockFlowIntegrationTest {
 
 
         mockMvc.perform(post("/api/stock-movements")
+                .with(httpBasic("staff","staff1234"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)).andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
+                .with(httpBasic("staff","staff1234"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyOut)).andExpect(status().isCreated());
 
         Product updatedProduct = productRepository.findById(product.getId())
-                        .orElseThrow(()-> new AspectException("product not found in database"));
+                .orElseThrow(() -> new AspectException("product not found in database"));
 
         assertEquals(12, updatedProduct.getQuantity());
         assertEquals(2, stockMovementRepository.count());
@@ -108,11 +127,12 @@ public class StockFlowIntegrationTest {
                 { "productId": %d , "warehouseId": %d, "type" : "OUT", "amount" :100 }
                 """.formatted(product.getId(), warehouse.getId());
         mockMvc.perform(post("/api/stock-movements")
+                        .with(httpBasic("staff","staff1234"))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
 
         Product updatedProduct = productRepository.findById(product.getId())
-                .orElseThrow(()-> new AspectException("product not found in database"));
+                .orElseThrow(() -> new AspectException("product not found in database"));
 
         assertEquals(12, updatedProduct.getQuantity());
         assertEquals(0, stockMovementRepository.count());
@@ -128,14 +148,16 @@ public class StockFlowIntegrationTest {
                 { "name": "rolex" , "price": 3000, "quantity" : 5 , "categoryId" : %d }
                 """.formatted(category.getId());
         mockMvc.perform(post("/api/products")
+                        .with(httpBasic("admin","admin1234"))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/products")
+                        .with(httpBasic("admin","admin1234"))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
 
-        assertEquals(1,productRepository.count());
+        assertEquals(1, productRepository.count());
 
     }
 
@@ -175,23 +197,28 @@ public class StockFlowIntegrationTest {
                 """.formatted(product2.getId(), warehouse.getId());
 
         mockMvc.perform(post("/api/stock-movements")
-                .contentType(MediaType.APPLICATION_JSON).content(body))
+                        .with(httpBasic("staff","staff1234"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                .contentType(MediaType.APPLICATION_JSON).content(body2))
+                        .with(httpBasic("staff","staff1234"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body2))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                .contentType(MediaType.APPLICATION_JSON).content(body3))
+                        .with(httpBasic("staff","staff1234"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body3))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                .contentType(MediaType.APPLICATION_JSON).content(body4))
+                        .with(httpBasic("staff","staff1234"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body4))
                 .andExpect(status().isCreated());
 
 
-        mockMvc.perform(get("/api/stock-movements?productId=" + product2.getId()))
+        mockMvc.perform(get("/api/stock-movements?productId=" + product2.getId())
+                        .with(httpBasic("staff","staff1234")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.totalElements").value(2))
