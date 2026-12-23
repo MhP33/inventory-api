@@ -1,4 +1,6 @@
 package com.example.inventory.controller;
+import com.example.inventory.security.CustomUserDetailsService;
+import com.example.inventory.security.JwtService;
 import com.example.inventory.security.SecurityConfig;
 import com.example.inventory.dto.StockMovementRequest;
 import com.example.inventory.dto.StockMovementResponse;
@@ -37,6 +39,12 @@ class StockMovementControllerTest {
     @MockitoBean
     private StockMovementService stockMovementService;
 
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService userDetailsService;
 
 
 

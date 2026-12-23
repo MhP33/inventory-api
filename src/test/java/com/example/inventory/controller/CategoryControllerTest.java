@@ -1,5 +1,7 @@
 package com.example.inventory.controller;
 
+import com.example.inventory.security.CustomUserDetailsService;
+import com.example.inventory.security.JwtService;
 import com.example.inventory.security.SecurityConfig;
 import com.example.inventory.dto.CategoryRequest;
 import com.example.inventory.dto.CategoryResponse;
@@ -37,6 +39,11 @@ class CategoryControllerTest {
     @MockitoBean
     private CategoryService categoryService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @Test
     @WithMockUser(roles = "STAFF")

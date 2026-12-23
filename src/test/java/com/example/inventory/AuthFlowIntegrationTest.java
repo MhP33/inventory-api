@@ -1,5 +1,7 @@
 package com.example.inventory;
+
 import com.example.inventory.repository.UserRepository;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +10,9 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -44,8 +47,22 @@ public class AuthFlowIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
+
+        String loginResponse = mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                               {"username" : "kevin",
+                                "password" : "kevin1111"}
+                              """))
+                        .andExpect(status().isOk())
+                                .andReturn()
+                                        .getResponse()
+                                                .getContentAsString();
+
+        String token = JsonPath.read(loginResponse , "$.accessToken");
+
         mockMvc.perform(get("/api/products")
-                        .with(httpBasic("kevin", "kevin1111")))
+                        .header("Authorization","Bearer " + token))
                 .andExpect(status().isOk());
 
     }
@@ -59,15 +76,30 @@ public class AuthFlowIntegrationTest {
                                 "password" : "kevin1111"}
                                 """))
                 .andExpect(status().isCreated());
+
+      String loginResponse =  mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                                {"username" : "kevin",
+                                "password" : "kevin1111"}
+                                """))
+                        .andExpect(status().isOk())
+                                .andReturn()
+                                        .getResponse()
+                                                .getContentAsString();
+
+        String token = JsonPath.read( loginResponse ,"$.accessToken");
+
+
         mockMvc.perform(post("/api/products")
-                .with(httpBasic("kevin", "kevin1111"))
+                        .header("Authorization" ,"Bearer "+ token)
                 .contentType(MediaType.APPLICATION_JSON).content("""
                         {"name":"rolex" , "price" : 5000, "categoryId": 1, "quantity": 10}
                         """)).andExpect(status().isForbidden());
     }
 
     @Test
-            void getWithNoAuth()throws Exception {
+            void getWithNoHeader()throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -75,8 +107,7 @@ public class AuthFlowIntegrationTest {
                                 "password" : "kevin1111"}
                                 """))
                 .andExpect(status().isCreated());
-        mockMvc.perform(get("/api/products")
-                        .with(httpBasic("kevin", "kevin111")))
+        mockMvc.perform(get("/api/products"))
                 .andExpect(status().isUnauthorized());
 
 

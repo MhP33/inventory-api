@@ -2,6 +2,7 @@ package com.example.inventory;
 
 import com.example.inventory.entity.*;
 import com.example.inventory.repository.*;
+import com.example.inventory.security.JwtService;
 import org.aopalliance.aop.AspectException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,11 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.math.BigDecimal;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,6 +45,11 @@ public class StockFlowIntegrationTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtService jwtService;
+
+
 
     @BeforeEach
     void cleanDatabase() {
@@ -88,15 +91,15 @@ public class StockFlowIntegrationTest {
         String bodyOut = """
                 { "productId": %d , "warehouseId": %d, "type" : "OUT", "amount" :3}
                 """.formatted(product.getId(), warehouse.getId());
-
+        String staffToken = jwtService.generateAccessToken("staff", Role.STAFF);
 
         mockMvc.perform(post("/api/stock-movements")
-                .with(httpBasic("staff","staff1234"))
+                .header("Authorization","Bearer " + staffToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)).andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                .with(httpBasic("staff","staff1234"))
+                .header("Authorization","Bearer " + staffToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(bodyOut)).andExpect(status().isCreated());
 
@@ -127,7 +130,8 @@ public class StockFlowIntegrationTest {
                 { "productId": %d , "warehouseId": %d, "type" : "OUT", "amount" :100 }
                 """.formatted(product.getId(), warehouse.getId());
         mockMvc.perform(post("/api/stock-movements")
-                        .with(httpBasic("staff","staff1234"))
+                        .header("Authorization","Bearer "
+                                + jwtService.generateAccessToken("staff", Role.STAFF))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
 
@@ -148,12 +152,12 @@ public class StockFlowIntegrationTest {
                 { "name": "rolex" , "price": 3000, "quantity" : 5 , "categoryId" : %d }
                 """.formatted(category.getId());
         mockMvc.perform(post("/api/products")
-                        .with(httpBasic("admin","admin1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("admin",Role.ADMIN))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/products")
-                        .with(httpBasic("admin","admin1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("admin",Role.ADMIN))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isConflict());
 
@@ -197,28 +201,28 @@ public class StockFlowIntegrationTest {
                 """.formatted(product2.getId(), warehouse.getId());
 
         mockMvc.perform(post("/api/stock-movements")
-                        .with(httpBasic("staff","staff1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("staff",Role.STAFF))
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                        .with(httpBasic("staff","staff1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("staff",Role.STAFF))
                         .contentType(MediaType.APPLICATION_JSON).content(body2))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                        .with(httpBasic("staff","staff1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("staff",Role.STAFF))
                         .contentType(MediaType.APPLICATION_JSON).content(body3))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/stock-movements")
-                        .with(httpBasic("staff","staff1234"))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("staff",Role.STAFF))
                         .contentType(MediaType.APPLICATION_JSON).content(body4))
                 .andExpect(status().isCreated());
 
 
         mockMvc.perform(get("/api/stock-movements?productId=" + product2.getId())
-                        .with(httpBasic("staff","staff1234")))
+                        .header("Authorization","Bearer " + jwtService.generateAccessToken("staff",Role.STAFF)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.totalElements").value(2))
