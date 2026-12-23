@@ -1,6 +1,6 @@
 package com.example.inventory.controller;
 
-import com.example.inventory.config.SecurityConfig;
+import com.example.inventory.security.SecurityConfig;
 import com.example.inventory.dto.CategoryRequest;
 import com.example.inventory.dto.CategoryResponse;
 import com.example.inventory.exception.CategoryNotFoundException;

@@ -1,4 +1,4 @@
-package com.example.inventory.service;
+package com.example.inventory.security;
 import com.example.inventory.entity.Role;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

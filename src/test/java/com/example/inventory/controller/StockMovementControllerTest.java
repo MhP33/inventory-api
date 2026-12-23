@@ -1,5 +1,5 @@
 package com.example.inventory.controller;
-import com.example.inventory.config.SecurityConfig;
+import com.example.inventory.security.SecurityConfig;
 import com.example.inventory.dto.StockMovementRequest;
 import com.example.inventory.dto.StockMovementResponse;
 import com.example.inventory.entity.MovementType;

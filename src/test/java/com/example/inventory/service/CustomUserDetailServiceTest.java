@@ -3,6 +3,7 @@ package com.example.inventory.service;
 import com.example.inventory.entity.Role;
 import com.example.inventory.entity.User;
 import com.example.inventory.repository.UserRepository;
+import com.example.inventory.security.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

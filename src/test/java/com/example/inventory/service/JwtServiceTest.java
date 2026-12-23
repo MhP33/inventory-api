@@ -1,6 +1,7 @@
 package com.example.inventory.service;
 
 import com.example.inventory.entity.Role;
+import com.example.inventory.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

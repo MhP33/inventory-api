@@ -1,4 +1,4 @@
-package com.example.inventory.service;
+package com.example.inventory.security;
 import com.example.inventory.entity.User;
 import com.example.inventory.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
