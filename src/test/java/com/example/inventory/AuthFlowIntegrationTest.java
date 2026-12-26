@@ -1,5 +1,6 @@
 package com.example.inventory;
 
+import com.example.inventory.repository.RefreshTokenRepository;
 import com.example.inventory.repository.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,9 +13,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +27,8 @@ public class AuthFlowIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
 
     @Autowired
     private MockMvc mockMvc;
@@ -33,6 +36,7 @@ public class AuthFlowIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
     }
 
@@ -49,25 +53,26 @@ public class AuthFlowIntegrationTest {
 
 
         String loginResponse = mockMvc.perform(post("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
-                               {"username" : "kevin",
-                                "password" : "kevin1111"}
-                              """))
-                        .andExpect(status().isOk())
-                                .andReturn()
-                                        .getResponse()
-                                                .getContentAsString();
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                 {"username" : "kevin",
+                                  "password" : "kevin1111"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
-        String token = JsonPath.read(loginResponse , "$.accessToken");
+        String token = JsonPath.read(loginResponse, "$.accessToken");
 
         mockMvc.perform(get("/api/products")
-                        .header("Authorization","Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk());
 
     }
+
     @Test
-    void authLevelTest()throws Exception {
+    void authLevelTest() throws Exception {
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -77,29 +82,29 @@ public class AuthFlowIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-      String loginResponse =  mockMvc.perform(post("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("""
+        String loginResponse = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
                                 {"username" : "kevin",
                                 "password" : "kevin1111"}
                                 """))
-                        .andExpect(status().isOk())
-                                .andReturn()
-                                        .getResponse()
-                                                .getContentAsString();
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
-        String token = JsonPath.read( loginResponse ,"$.accessToken");
+        String token = JsonPath.read(loginResponse, "$.accessToken");
 
 
         mockMvc.perform(post("/api/products")
-                        .header("Authorization" ,"Bearer "+ token)
+                .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON).content("""
                         {"name":"rolex" , "price" : 5000, "categoryId": 1, "quantity": 10}
                         """)).andExpect(status().isForbidden());
     }
 
     @Test
-            void getWithNoHeader()throws Exception {
+    void getWithNoHeader() throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -131,12 +136,12 @@ public class AuthFlowIntegrationTest {
                                 "password" : "kevin2222"}
                                 """))
                 .andExpect(status().isConflict());
-        assertEquals(1,userRepository.count());
+        assertEquals(1, userRepository.count());
 
     }
 
     @Test
-    void userRegisterAndLoginTest() throws Exception{
+    void userRegisterAndLoginTest() throws Exception {
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -147,7 +152,7 @@ public class AuthFlowIntegrationTest {
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/auth/login")
-                .contentType(MediaType.APPLICATION_JSON).content("""
+                        .contentType(MediaType.APPLICATION_JSON).content("""
                                 {"username" : "kevin",
                                 "password" : "kevin1111"}
                                 """))
@@ -160,7 +165,7 @@ public class AuthFlowIntegrationTest {
     }
 
     @Test
-    void wrongPasswordTest ()throws Exception{
+    void wrongPasswordTest() throws Exception {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -172,13 +177,112 @@ public class AuthFlowIntegrationTest {
         mockMvc.perform(post("/api/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                      {"username" : "kevin",
-                      "password" : "kevinwrongpass"}
-                     
-                     """)).andExpect(status().isUnauthorized());
+                         {"username" : "kevin",
+                         "password" : "kevinwrongpass"}
+                        
+                        """)).andExpect(status().isUnauthorized());
 
 
     }
+
+    @Test
+    void refreshTokenExistsTest() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username" : "kevin",
+                                "password" : "kevin1111"}
+                                """))
+                .andExpect(status().isCreated());
+
+        String loginResponse = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                 {"username" : "kevin",
+                                  "password" : "kevin1111"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String token = JsonPath.read(loginResponse, "$.refreshToken");
+        String body = """
+                {"refreshToken" : "%s"}
+                """.formatted(token);
+
+        String newToken = mockMvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content(body)).andDo(print())
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+
+        String accessToken = JsonPath.read(newToken, "$.accessToken");
+
+        mockMvc.perform(get("/api/products")
+                        .header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk());
+
+
+        mockMvc.perform(post("/api/auth/refresh").
+                        contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+
+
+    }
+
+    @Test
+    void logoutTest() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username" : "kevin",
+                                "password" : "kevin1111"}
+                                """))
+                .andExpect(status().isCreated());
+
+        String loginResponse = mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                 {"username" : "kevin",
+                                  "password" : "kevin1111"}
+                                """))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String token = JsonPath.read(loginResponse, "$.refreshToken");
+        String body = """
+                {"refreshToken" : "%s"}
+                """.formatted(token);
+
+        String newToken = mockMvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content(body)).andDo(print())
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+
+        String token2 = JsonPath.read(newToken, "$.refreshToken");
+        String body2 = """
+                {"refreshToken" : "%s"}
+                """.formatted(token2);
+        mockMvc.perform(post("/api/auth/logout").contentType(MediaType.APPLICATION_JSON)
+                        .content(body2))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content(body2))
+                .andExpect(status().isUnauthorized());
+
+    }
+
+    @Test
+    void notValid ه
 
 
 }

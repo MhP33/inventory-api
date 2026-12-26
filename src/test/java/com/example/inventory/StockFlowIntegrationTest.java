@@ -49,10 +49,13 @@ public class StockFlowIntegrationTest {
     @Autowired
     private JwtService jwtService;
 
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
 
 
     @BeforeEach
     void cleanDatabase() {
+        refreshTokenRepository.deleteAll();
         stockMovementRepository.deleteAll();
         productRepository.deleteAll();
         warehouseRepository.deleteAll();

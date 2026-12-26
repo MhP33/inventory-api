@@ -1,9 +1,6 @@
 package com.example.inventory.controller;
 
-import com.example.inventory.dto.AuthResponse;
-import com.example.inventory.dto.LoginRequest;
-import com.example.inventory.dto.RegisterRequest;
-import com.example.inventory.dto.UserResponse;
+import com.example.inventory.dto.*;
 import com.example.inventory.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,17 +21,27 @@ public class AuthController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody RegisterRequest request){
-         UserResponse response = authService.createUser(request);
-         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<UserResponse> createUser(@Valid @RequestBody RegisterRequest request) {
+        UserResponse response = authService.createUser(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> userLogin(@Valid @RequestBody LoginRequest loginRequest){
+    public ResponseEntity<AuthResponse> userLogin(@Valid @RequestBody LoginRequest loginRequest) {
         AuthResponse response = authService.loginUser(loginRequest);
         return ResponseEntity.ok().body(response);
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthResponse> refreshUser(@Valid @RequestBody RefreshTokenRequest request) {
+        return ResponseEntity.ok().body(authService.refresh(request));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@Valid @RequestBody RefreshTokenRequest request){
+        authService.logout(request);
+        return ResponseEntity.noContent().build();
+    }
 
 
 }

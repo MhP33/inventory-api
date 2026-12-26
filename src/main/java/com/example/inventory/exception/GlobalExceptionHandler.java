@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
         for (FieldError fieldErrors : ex.getBindingResult().getFieldErrors()) {
             errors.put(fieldErrors.getField(), fieldErrors.getDefaultMessage());
         }
-        ErrorResponse response = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), HttpStatus.BAD_REQUEST.getReasonPhrase(), " user input is not valid", LocalDateTime.now(), errors);
+        ErrorResponse response = new ErrorResponse(HttpStatus.BAD_REQUEST.value(),HttpStatus.BAD_REQUEST.getReasonPhrase()," user input is not valid", LocalDateTime.now(), errors);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
@@ -127,5 +127,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex){
         return build(HttpStatus.UNAUTHORIZED,"invalid username or password");
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ErrorResponse> handleRefreshToken(InvalidRefreshTokenException ex){
+        return build(HttpStatus.UNAUTHORIZED,ex.getMessage());
     }
 }

@@ -6,6 +6,7 @@ public record AuthResponse(
         String accessToken,
        String tokenType,
         String username,
-        Role role
-) { public AuthResponse(String accessToken, String username, Role role){ this(accessToken , "Bearer" , username,role); }
+        Role role,
+        String refreshToken
+) { public AuthResponse(String accessToken, String username, Role role,String refreshToken){ this(accessToken , "Bearer" , username,role,refreshToken); }
 }
